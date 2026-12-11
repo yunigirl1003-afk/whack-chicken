@@ -1,25 +1,76 @@
-// ===== 打蘇格拉底雞 =====
-// HTML 和 CSS 都寫好了，今天我們只寫 JavaScript！
-//
-// State：遊戲要記住哪些資料？（哪個洞有雞、分數、剩幾秒）
-// Event：哪些事情會改變資料？（點雞、時間經過、按開始）
-// View ：依照資料把畫面畫出來（render）
-//
-// 會用到的 class（style.css 已經寫好）：
-//   .hole        一個洞
-//   .chicken     一隻雞（預設躲在洞裡）
-//   .chicken.up  雞冒出來
-//
-// 圖片：chicken.png（加碼用：chicken-gold.png、ground.png）
+const board = document.querySelector("#board");
+const scoreText = document.querySelector("#score");
+const timeText=document.querySelector("#time");
+const message=document.querySelector("#message");
+const startButton=document.querySelector("#start");
+
+let current;
+let score;
+let timeLeft;
+let popTimer;
+let clockTimer;
+
+const chickens=[];
+
+for (let i=0;i<9;i++){
+    const hole=document.createElement("div");
+    hole.className=("hole");
+
+    const chicken=document.createElement("img");
+    chicken.src="chicken.png";
+    chicken.className="chicken";
 
 
-// Step 1：做出 9 個洞
+    hole.append(chicken);
+    board.append(hole);
+    chickens.push(chicken);
 
+    chicken.addEventListener("click",function(){
+        if (i===current){
+            score=score+1;
+            current=-1;
+            render();
+        }
+    });
+}
 
-// Step 2：雞會冒出來
+function render(){
+    for (let i=0;i<9;i++){
+        chickens[i].classList.toggle("up",i===current);
+    }
+    scoreText.textContent=score;
+    timeText.textContent=timeLeft;
+}
 
+function popUp(){
+    current=Math.floor(Math.random()*9);
+    render();
+}
 
-// Step 3：打到加分
+function tick(){
+    timeLeft=timeLeft-1;
+    if (timeLeft<=0){
+        endGame();
+    }
+    render();
+}
 
+function startGame(){
+    score=0;
+    timeLeft=30;
+    message.textContent="";
+    startButton.disabled=true;
+    popTimer=setInterval(popUp,800);
+    clockTimer=setInterval(tick,1000);
+    render();
+}
 
-// Step 4：30 秒倒數
+startButton.addEventListener("click",startGame);
+
+function endGame(){
+    clearInterval(popTimer);
+    clearInterval(clockTimer);
+    current=-1;
+    startButton.disabled=false;
+    message.textContent="時間到！你得了"+score+"分";
+}
